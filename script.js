@@ -1,123 +1,185 @@
+document.documentElement.classList.add("js");
+
+/* ---------- Countdown ---------- */
 (() => {
-  "use strict";
+  const countdownEl = document.getElementById("countdown");
+  const doneEl = document.getElementById("countdown-done");
+  if (!countdownEl) return;
 
-  // Flag JS so CSS only hides .fade-in elements when we can reveal them.
-  document.documentElement.classList.add("js");
+  const targetAttr = countdownEl.dataset.target;
+  const targetTime = Date.parse(targetAttr);
+  if (Number.isNaN(targetTime)) return;
 
-  /* ---------- Scroll fade-ins ---------- */
-  const revealables = document.querySelectorAll(".fade-in");
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
+  const units = {
+    days: countdownEl.querySelector('[data-unit="days"]'),
+    hours: countdownEl.querySelector('[data-unit="hours"]'),
+    minutes: countdownEl.querySelector('[data-unit="minutes"]'),
+    seconds: countdownEl.querySelector('[data-unit="seconds"]')
+  };
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const tick = () => {
+    const diff = targetTime - Date.now();
+    if (diff <= 0) {
+      countdownEl.hidden = true;
+      if (doneEl) doneEl.hidden = false;
+      clearInterval(timerId);
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (units.days) units.days.textContent = String(days);
+    if (units.hours) units.hours.textContent = pad(hours);
+    if (units.minutes) units.minutes.textContent = pad(minutes);
+    if (units.seconds) units.seconds.textContent = pad(seconds);
+  };
+
+  tick();
+  const timerId = window.setInterval(tick, 1000);
+})();
+
+/* ---------- Scroll Reveal ---------- */
+(() => {
+  const items = document.querySelectorAll(".fade-in");
+  if (!items.length) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
-    revealables.forEach((el, i) => {
-      el.style.transitionDelay = `${(i % 4) * 80}ms`; // gentle stagger
-      observer.observe(el);
-    });
-  } else {
-    revealables.forEach((el) => el.classList.add("is-visible"));
-  }
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
 
-  /* ---------- Countdown ---------- */
-  const countdown = document.getElementById("countdown");
-  if (countdown) {
-    const target = new Date(countdown.dataset.target).getTime();
-    const doneMsg = document.getElementById("countdown-done");
-    const cells = {
-      days: countdown.querySelector('[data-unit="days"]'),
-      hours: countdown.querySelector('[data-unit="hours"]'),
-      minutes: countdown.querySelector('[data-unit="minutes"]'),
-    };
-    const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  items.forEach((el) => observer.observe(el));
+})();
 
-    const tick = () => {
-      const diff = target - Date.now();
-      if (Number.isNaN(target) || diff <= 0) {
-        clearInterval(timer);
-        if (Number.isNaN(target)) return; // bad data-target: leave placeholders
-        countdown.hidden = true;
-        doneMsg.hidden = false;
-        return;
-      }
-      cells.days.textContent = Math.floor(diff / DAY);
-      cells.hours.textContent = String(Math.floor((diff % DAY) / HOUR)).padStart(2, "0");
-      cells.minutes.textContent = String(Math.floor((diff % HOUR) / MIN)).padStart(2, "0");
-    };
-    const timer = setInterval(tick, 1000);
-    tick();
-  }
-
-  /* ---------- RSVP form ---------- */
+/* ---------- RSVP Form ---------- */
+(() => {
   const form = document.getElementById("rsvp-form");
   if (!form) return;
 
-  const status = document.getElementById("rsvp-status");
-  const submit = document.getElementById("rsvp-submit");
+  const nameInput = document.getElementById("name");
+  const contactInput = document.getElementById("contact");
   const guestsField = document.getElementById("guests-field");
-  const attending = () => form.elements.attendance.value === "Joyfully accepts";
+  const guestsSelect = document.getElementById("guests");
+  const submitBtn = document.getElementById("rsvp-submit");
+  const statusEl = document.getElementById("rsvp-status");
+  const attendanceInputs = form.querySelectorAll('input[name="attendance"]');
+
+  const syncGuestsVisibility = () => {
+    const selected = form.querySelector('input[name="attendance"]:checked');
+    const attending = !selected || selected.value !== "Regretfully declines";
+    if (guestsField) guestsField.hidden = !attending;
+    if (!attending && guestsSelect) guestsSelect.value = "1";
+  };
+
+  attendanceInputs.forEach((radio) => {
+    radio.addEventListener("change", syncGuestsVisibility);
+  });
+  syncGuestsVisibility();
+
+  const setFieldInvalid = (input, invalid) => {
+    const field = input?.closest(".field");
+    if (!field) return;
+    field.classList.toggle("field--invalid", invalid);
+    if (invalid) {
+      input.setAttribute("aria-invalid", "true");
+    } else {
+      input.removeAttribute("aria-invalid");
+    }
+  };
 
   const setStatus = (message, type) => {
-    status.textContent = message;
-    status.className = `form__status is-${type}`;
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.className = "form__status";
+    if (type) statusEl.classList.add(type);
   };
 
-  // Hide guest count when declining.
-  form.addEventListener("change", (e) => {
-    if (e.target.name === "attendance") guestsField.hidden = !attending();
+  [nameInput, contactInput].forEach((input) => {
+    input?.addEventListener("input", () => {
+      if (input.value.trim()) setFieldInvalid(input, false);
+    });
   });
 
-  const validate = () => {
-    let valid = true;
-    ["name", "contact"].forEach((id) => {
-      const input = form.elements[id];
-      const bad = !input.value.trim();
-      input.closest(".field").classList.toggle("field--invalid", bad);
-      input.setAttribute("aria-invalid", String(bad));
-      if (bad && valid) input.focus();
-      valid = valid && !bad;
-    });
-    return valid;
-  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setStatus("", "");
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!validate()) {
-      setStatus("Please add your name and a phone number or email.", "error");
+    const nameVal = nameInput?.value.trim() || "";
+    const contactVal = contactInput?.value.trim() || "";
+    const nameInvalid = !nameVal;
+    const contactInvalid = !contactVal;
+
+    setFieldInvalid(nameInput, nameInvalid);
+    setFieldInvalid(contactInput, contactInvalid);
+
+    if (nameInvalid || contactInvalid) {
+      setStatus("Please enter your full name and phone number or email.", "is-error");
+      (nameInvalid ? nameInput : contactInput)?.focus();
       return;
     }
 
-    const body = new URLSearchParams(new FormData(form));
-    if (!attending()) body.set("guests", "0");
+    const isGitHubPages = window.location.hostname.endsWith(".github.io");
+    const isNetlify = form.hasAttribute("data-netlify") && !isGitHubPages;
 
-    submit.disabled = true;
-    setStatus("Sending…", "info");
+    if (!isNetlify && !form.action) {
+      setStatus(
+        "RSVP form hosting isn't connected on GitHub Pages yet. Add a form endpoint (such as Formspree) or switch back to a host with form handling.",
+        "is-error"
+      );
+      return;
+    }
+
+    const formData = new FormData(form);
+    const body = new URLSearchParams(formData).toString();
+    const endpoint = form.getAttribute("action") || window.location.pathname || "/";
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+    }
 
     try {
-      const res = await fetch("/", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
+        body
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const first = form.elements.name.value.trim().split(/\s+/)[0];
-      const accepted = attending(); // read before reset() restores the default
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
       form.reset();
-      guestsField.hidden = false;
+      syncGuestsVisibility();
+      setStatus("Thank you! Your RSVP has been received.", "is-success");
+    } catch {
       setStatus(
-        accepted
-          ? `Thank you, ${first}! We can't wait to celebrate with you. `
-          : `Thank you, ${first}. You'll be missed, and we appreciate you letting us know.`,
-        "success"
+        "Could not send your RSVP right now. Please try again or reach out to Saloni & Vishal directly.",
+        "is-error"
       );
-    } catch (err) {
-      setStatus("Sorry, something went wrong. Please try again, or message us directly.", "error");
     } finally {
-      submit.disabled = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send RSVP";
+      }
     }
   });
 })();
