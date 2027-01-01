@@ -135,6 +135,15 @@ img{display:block;max-width:100%}
 .carving-tl{top:2rem;left:3rem;width:min(120px,18vw)}
 .carving-tr{top:2rem;right:3rem;width:min(120px,18vw);transform:scaleX(-1)}
 
+  /* BHAAN, LAGAN & DINNER */
+#s-lagan::before{background:radial-gradient(ellipse 75% 65% at 50% 52%,rgba(195,45,55,0.22) 0%,transparent 65%)}
+#s-lagan .t-ceremony{color:#fff3ea;text-shadow:0 2px 16px rgba(95,15,25,0.55)}
+#s-lagan .dbar .dl{background:rgba(255,215,190,0.8)}
+#s-lagan .orn .ol{background:linear-gradient(to right,transparent,#C8323C,transparent)}
+#s-lagan .orn .od{background:rgba(255,215,190,0.85)}
+#s-lagan .arch-wrap::after{background:linear-gradient(to top,rgba(58,10,18,0.72),transparent)}
+#s-lagan .arch-border{border:1.5px solid rgba(235,155,110,0.5)}
+  
 /* HALDI */
 #s-haldi::before{background:radial-gradient(ellipse 75% 65% at 50% 52%,rgba(240,180,0,0.2) 0%,transparent 65%)}
 #s-haldi .t-ceremony{color:#fff8e8;text-shadow:0 2px 16px rgba(120,70,0,0.5)}
@@ -217,12 +226,17 @@ img{display:block;max-width:100%}
 /* Ceremony cards + glass map buttons (v3, 21 Oct 2026): card colour matches each ceremony, bold black button text */
 #s-mehndi .event-details{background:linear-gradient(160deg,rgba(26,62,40,0.90),rgba(13,38,24,0.94))!important;border-color:rgba(190,255,205,0.35)!important}
 #s-haldi .event-details{background:linear-gradient(160deg,rgba(128,78,0,0.90),rgba(86,52,0,0.94))!important;border-color:rgba(255,220,140,0.45)!important}
-#s-haldi .map-link,#s-mehndi .map-link,#s-wedding .map-link{-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);color:#111111!important;font-weight:700!important;font-size:0.7rem!important;letter-spacing:0.22em!important;padding:0.55rem 1.15rem!important;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.7)}
-#s-haldi .map-link svg,#s-mehndi .map-link svg,#s-wedding .map-link svg{width:13px!important;height:13px!important}
+#s-lagan .event-details{background:linear-gradient(160deg,rgba(110,20,32,0.90),rgba(68,10,20,0.94))!important;border-color:rgba(235,155,110,0.45)!important}
+
+#s-haldi .map-link,#s-mehndi .map-link,#s-wedding .map-link,#s-lagan .map-link{-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);color:#111111!important;font-weight:700!important;font-size:0.7rem!important;letter-spacing:0.22em!important;padding:0.55rem 1.15rem!important;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.7)}
+#s-haldi .map-link svg,#s-mehndi .map-link svg,#s-wedding .map-link svg,#s-lagan .map-link svg{width:13px!important;height:13px!important}
+
 #s-haldi .map-link{background:linear-gradient(135deg,rgba(255,214,80,0.65),rgba(255,255,255,0.55))!important;border:1px solid rgba(255,255,255,0.85)!important}
 #s-mehndi .map-link{background:linear-gradient(135deg,rgba(150,235,180,0.62),rgba(255,255,255,0.55))!important;border:1px solid rgba(255,255,255,0.85)!important}
 #s-wedding .map-link{background:linear-gradient(135deg,rgba(255,170,160,0.62),rgba(255,255,255,0.55))!important;border:1px solid rgba(255,255,255,0.85)!important}
-#s-haldi .map-link:hover,#s-mehndi .map-link:hover,#s-wedding .map-link:hover{color:#000000!important;filter:brightness(1.07)}
+#s-lagan .map-link{background:linear-gradient(135deg,rgba(235,155,110,0.65),rgba(255,255,255,0.55))!important;border:1px solid rgba(255,255,255,0.85)!important}
+
+#s-haldi .map-link:hover,#s-mehndi .map-link:hover,#s-wedding .map-link:hover,#s-lagan .map-link:hover{color:#000000!important;filter:brightness(1.07)}
 #music-btn{position:fixed;right:14px;bottom:14px;z-index:9999;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.85);background:linear-gradient(135deg,rgba(255,255,255,0.65),rgba(255,255,255,0.45));-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);color:#111111;font-weight:700;font-size:15.6px;letter-spacing:0.08em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.7)}
 #music-btn.show{display:flex}
 #yt-player{position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none}
@@ -457,12 +471,13 @@ img{display:block;max-width:100%}
 <script>
 // SECTION COLOR THEMES - used for color overlay tinting
 var THEMES={
-  's-cover':   {overlay:'rgba(245,236,210,0.0)',  pl:[180,40,30],pd:[139,26,26]},
-  's-cd':      {overlay:'rgba(245,236,210,0.0)',  pl:[175,38,28],pd:[135,24,24]},
+  's-cover':   {overlay:'rgba(245,236,210,0.0)',  pl:[180,40,30], pd:[139,26,26]},
+  's-cd':      {overlay:'rgba(245,236,210,0.0)',  pl:[175,38,28], pd:[135,24,24]},
   's-haldi':   {overlay:'rgba(245,236,210,0.0)',  pl:[220,170,20],pd:[160,110,0]},
   's-mehndi':  {overlay:'rgba(245,236,210,0.0)',  pl:[60,160,70], pd:[20,90,25]},
+  's-lagan':   {overlay:'rgba(245,236,210,0.0)',  pl:[195,45,55], pd:[110,20,32]},
   's-wedding': {overlay:'rgba(245,236,210,0.0)',  pl:[180,30,60], pd:[110,10,35]},
-  's-close':   {overlay:'rgba(245,236,210,0.0)',  pl:[180,40,30],pd:[139,26,26]}
+  's-close':   {overlay:'rgba(245,236,210,0.0)',  pl:[180,40,30], pd:[139,26,26]}
 };
 
 var SPC=document.getElementById('sparks'),SPCX=SPC.getContext('2d'),W,H,PS=[];
@@ -532,7 +547,7 @@ function initReveal(){
 }
 
 function initSD(){
-  var sections=['s-cover','s-cd','s-haldi','s-mehndi','s-wedding','s-close'];
+  var sections=['s-cover','s-cd','s-lagan','s-haldi','s-mehndi','s-wedding','s-close'];
   var overlay=document.getElementById('bg-color-overlay');
   var current='s-cover';
   var animId=null;
@@ -563,7 +578,7 @@ function initSD(){
       // Smooth opacity crossfade between stacked bg layers
       var layers={
         's-cover':'bg-beige','s-cd':'bg-beige','s-close':'bg-beige',
-        's-haldi':'bg-yellow','s-mehndi':'bg-green','s-wedding':'bg-red'
+        's-haldi':'bg-yellow','s-mehndi':'bg-green','s-lagan':'bg-red','s-wedding':'bg-red'
       };
       var targetId=layers[toId]||'bg-beige';
       var allLayers=['bg-beige','bg-yellow','bg-green','bg-red'];
