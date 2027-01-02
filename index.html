@@ -181,6 +181,24 @@ img{display:block;max-width:100%}
 #s-wedding .arch-wrap::after{background:linear-gradient(to top,rgba(60,5,3,0.78),transparent)}
 #s-wedding .arch-border{border:1.5px solid rgba(220,20,40,0.5)}
 
+/* GALLERY: swipeable scroll-snap row, neighbours peek in at the sides (beige page, like the closing page) */
+.gal{position:relative;margin:1.6rem 0 0.4rem}
+.gal-track{position:relative;display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;counter-reset:g;padding:0.4rem 0 0.8rem}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track::before,.gal-track::after{content:'';flex:0 0 calc(11% - 1rem)}
+.gal-track:focus-visible{outline:2px solid #8B1A1A;outline-offset:4px}
+.gal-slide{flex:0 0 78%;aspect-ratio:4/5;margin:0;position:relative;overflow:hidden;scroll-snap-align:center;border-radius:14px;border:1.5px solid rgba(139,26,26,0.45);background:linear-gradient(160deg,rgba(139,26,26,0.10),rgba(139,26,26,0.03));box-shadow:0 6px 18px rgba(60,20,10,0.18);counter-increment:g;display:flex;align-items:center;justify-content:center}
+.gal-slide::before{content:'Your photo ' counter(g);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(139,26,26,0.75)}
+.gal-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(139,26,26,0.5);background:rgba(255,246,232,0.88);color:#8B1A1A;font-size:1.7rem;line-height:1;padding:0 0 0.15rem;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gal-prev{left:0.2rem}.gal-next{right:0.2rem}
+.gal-btn:disabled{opacity:0.35;cursor:default}
+.gal-btn:focus-visible,.gal-dots button:focus-visible{outline:2px solid #8B1A1A;outline-offset:2px}
+.gal-dots{display:flex;justify-content:center;gap:0.2rem;margin-top:0.4rem}
+.gal-dots button{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.gal-dots button::before{content:'';width:9px;height:9px;border-radius:50%;background:rgba(139,26,26,0.3);transition:transform 0.3s,background 0.3s}
+.gal-dots button[aria-current='true']::before{background:#8B1A1A;transform:scale(1.3)}
+
 /* ARCH */
 .arch-frame{position:relative;width:min(320px,80vw);margin:0 auto}
 .arch-wrap{width:100%;clip-path:polygon(0% 100%,0% 44%,1% 31%,4% 20%,9% 12%,16% 6%,25% 2%,35% 0.5%,50% 0%,65% 0.5%,75% 2%,84% 6%,91% 12%,96% 20%,99% 31%,100% 44%,100% 100%);overflow:hidden;position:relative}
@@ -206,7 +224,11 @@ img{display:block;max-width:100%}
 
 /* CLOSING */
 #s-close{}
-#s-close::before{background:radial-gradient(ellipse 65% 55% at 50% 50%,rgba(139,26,26,0.05) 0%,transparent 70%)}
+#s-close::before,#s-gallery::before{background:radial-gradient(ellipse 65% 55% at 50% 50%,rgba(139,26,26,0.05) 0%,transparent 70%)}
+#s-gallery .t-invites{color:rgba(35,8,5,0.88);text-shadow:none}
+#s-gallery .t-ceremony{color:#8B1A1A;text-shadow:none}
+#s-gallery .orn .ol{background:linear-gradient(to right,transparent,#8B1A1A,transparent)}
+#s-gallery .orn .od{background:#8B1A1A}
 .closing-note{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:clamp(1.26rem,3vw,1.62rem);color:rgba(35,8,5,0.88);line-height:2.1;letter-spacing:0.04em;text-align:center;max-width:460px;margin:0 auto}
 .closing-note strong{font-family:'Cormorant Garamond',serif;font-weight:700;font-style:normal;color:#8B1A1A}
 .wave-bar{display:block;width:100%;max-width:280px;margin:0 auto;height:20px}
@@ -336,11 +358,11 @@ img{display:block;max-width:100%}
     <p class="cd-title r">Until Our <em>Sacred Union</em></p>
     <div class="cd-box r d1"><div class="cd-row">
       <div class="cdb"><span class="cdn" id="cd-d">00</span><span class="cdl">Days</span></div>
-      <span class="cddot">·</span>
+      <span class="cddot" aria-hidden="true">·</span>
       <div class="cdb"><span class="cdn" id="cd-h">00</span><span class="cdl">Hours</span></div>
-      <span class="cddot">·</span>
+      <span class="cddot" aria-hidden="true">·</span>
       <div class="cdb"><span class="cdn" id="cd-m">00</span><span class="cdl">Minutes</span></div>
-      <span class="cddot">·</span>
+      <span class="cddot" aria-hidden="true">·</span>
       <div class="cdb"><span class="cdn" id="cd-s">00</span><span class="cdl">Seconds</span></div>
     </div></div>
     <p class="cd-culture r d3">
@@ -498,6 +520,28 @@ img{display:block;max-width:100%}
   </div>
 </div>
 
+<!-- PHOTO GALLERY: loads photos/photo-1.b64 ... photo-5.b64 (see photos/README.md to change them) -->
+<div class="section" id="s-gallery">
+  <div class="ci">
+    <div class="orn r"><div class="ol"></div><div class="od"></div><div class="ol" style="background:linear-gradient(to left,transparent,#8B1A1A,transparent)"></div></div>
+    <p class="t-invites r d1">A few of our favourite</p>
+    <p class="t-ceremony r d2">Moments</p>
+    <div class="gal r d3" role="region" aria-roledescription="carousel" aria-label="Photo gallery">
+      <div class="gal-track" tabindex="0" aria-label="Photos, swipe or use arrow keys">
+        <figure class="gal-slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-b64="photos/photo-1.b64" alt="Two children dressed up in festive clothes in front of a temple backdrop" decoding="async"/></figure>
+        <figure class="gal-slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-b64="photos/photo-2.b64" alt="Saloni and Vishal embracing outdoors, smiling, with green trees behind them" decoding="async"/></figure>
+        <figure class="gal-slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-b64="photos/photo-3.b64" alt="Saloni twirling in her lehenga as Vishal spins her by the hand" decoding="async"/></figure>
+        <figure class="gal-slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-b64="photos/photo-4.b64" alt="Illustration of Saloni and Vishal embracing under a tree with little birds" decoding="async"/></figure>
+        <figure class="gal-slide"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-b64="photos/photo-5.b64" alt="Saloni and Vishal smiling in a selfie with their hands together" decoding="async"/></figure>
+      </div>
+      <button type="button" class="gal-btn gal-prev" aria-label="Previous photo">&#8249;</button>
+      <button type="button" class="gal-btn gal-next" aria-label="Next photo">&#8250;</button>
+      <div class="gal-dots"></div>
+    </div>
+    <div class="orn r d6"><div class="ol"></div><div class="od"></div><div class="ol" style="background:linear-gradient(to left,transparent,#8B1A1A,transparent)"></div></div>
+  </div>
+</div>
+
 <!-- CLOSING -->
 <div class="section" id="s-close">
   <div class="ci r" style="padding:0 2rem;position:relative;z-index:3">
@@ -599,7 +643,7 @@ function initReveal(){
 }
 
 function initSD(){
-  var sections=['s-cover','s-cd','s-lagan','s-haldi','s-sangeet','s-wedding','s-close'];
+  var sections=['s-cover','s-cd','s-lagan','s-haldi','s-sangeet','s-wedding','s-gallery','s-close'];
   var overlay=document.getElementById('bg-color-overlay');
   var current='s-cover';
   var animId=null;
@@ -630,7 +674,7 @@ function initSD(){
       // Smooth opacity crossfade between stacked bg layers
       var layers={
         's-cover':'bg-beige','s-cd':'bg-beige','s-close':'bg-beige',
-        's-haldi':'bg-yellow','s-sangeet':'bg-navy','s-lagan':'bg-sage','s-wedding':'bg-red'
+        's-haldi':'bg-yellow','s-sangeet':'bg-navy','s-lagan':'bg-sage','s-wedding':'bg-red','s-gallery':'bg-beige'
       };
       var targetId=layers[toId]||'bg-beige';
       var allLayers=['bg-beige','bg-yellow','bg-navy','bg-sage','bg-red'];
@@ -708,6 +752,72 @@ function tick(){
   document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
 }
 tick();setInterval(tick,1000);
+// Photo gallery: swipe (native scroll-snap) + prev/next buttons + dots
+(function(){
+  var gal=document.querySelector('#s-gallery .gal');
+  if(!gal)return;
+  var track=gal.querySelector('.gal-track');
+  var slides=[].slice.call(track.querySelectorAll('.gal-slide'));
+  var prev=gal.querySelector('.gal-prev'),next=gal.querySelector('.gal-next');
+  var dotsBox=gal.querySelector('.gal-dots');
+  var calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var dots=slides.map(function(_,i){
+    var b=document.createElement('button');
+    b.type='button';b.setAttribute('aria-label','Go to photo '+(i+1));
+    b.addEventListener('click',function(){goTo(i);});
+    dotsBox.appendChild(b);
+    return b;
+  });
+  function slideCentre(s){return s.offsetLeft+s.offsetWidth/2;}
+  function current(){
+    var mid=track.scrollLeft+track.clientWidth/2,best=0,bestDist=Infinity;
+    slides.forEach(function(s,i){
+      var d=Math.abs(slideCentre(s)-mid);
+      if(d<bestDist){bestDist=d;best=i;}
+    });
+    return best;
+  }
+  function goTo(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    track.scrollTo({left:slideCentre(slides[i])-track.clientWidth/2,behavior:calm.matches?'auto':'smooth'});
+  }
+  function update(){
+    var c=current();
+    dots.forEach(function(d,i){
+      if(i===c)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');
+    });
+    prev.disabled=(c===0);
+    next.disabled=(c===slides.length-1);
+  }
+  prev.addEventListener('click',function(){goTo(current()-1);});
+  next.addEventListener('click',function(){goTo(current()+1);});
+  var ticking=false;
+  track.addEventListener('scroll',function(){
+    if(ticking)return;
+    ticking=true;
+    requestAnimationFrame(function(){ticking=false;update();});
+  },{passive:true});
+  window.addEventListener('resize',update);
+  // Photos are base64 text files (photos/photo-N.b64); fetched when the gallery is near the screen.
+  function loadPhotos(){
+    slides.forEach(function(s){
+      var img=s.querySelector('img');
+      fetch(img.dataset.b64).then(function(r){
+        if(!r.ok)throw new Error(r.status);
+        return r.text();
+      }).then(function(b64){
+        img.src='data:image/jpeg;base64,'+b64.replace(/\s+/g,'');
+      }).catch(function(){img.remove();});  // no file: keep the 'Your photo N' placeholder
+    });
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){io.disconnect();loadPhotos();}
+    },{rootMargin:'800px 0px'});
+    io.observe(gal);
+  }else{loadPhotos();}
+  update();
+})();
 </script>
 <audio id="wedding-audio" loop preload="auto" playsinline></audio>
 <button id="music-btn" onclick="toggleMusic()" aria-label="Toggle wedding music">♪ <span id="music-label">Music On</span></button>
