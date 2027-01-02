@@ -143,6 +143,7 @@ img{display:block;max-width:100%}
 #s-lagan .orn .od{background:rgba(30,58,38,0.7)}
 #s-lagan .arch-wrap::after{background:linear-gradient(to top,rgba(25,45,28,0.6),transparent)}
 #s-lagan .arch-border{border:1.5px solid rgba(70,100,60,0.55)}
+#s-lagan .arch-wrap img{object-position:22% center}  /* landscape photo: keep the ring + henna hand in frame */
   
 /* HALDI */
 #s-haldi::before{background:radial-gradient(ellipse 75% 65% at 50% 52%,rgba(240,180,0,0.2) 0%,transparent 65%)}
@@ -171,6 +172,7 @@ img{display:block;max-width:100%}
 #s-sangeet .orn .od{background:rgba(255,230,160,0.85)}
 #s-sangeet .arch-wrap::after{background:linear-gradient(to top,rgba(8,14,50,0.75),transparent)}
 #s-sangeet .arch-border{border:1.5px solid rgba(212,162,56,0.55)}
+#s-sangeet .arch-wrap img{object-position:center 65%}  /* keep the dancers' feet, crop a little flower arch instead */
 
 /* WEDDING */
 #s-wedding::before{background:radial-gradient(ellipse 75% 65% at 50% 50%,rgba(130,20,10,0.22) 0%,rgba(180,140,30,0.04) 65%,transparent 100%)}
@@ -385,7 +387,7 @@ img{display:block;max-width:100%}
     <p class="t-invites r d1">You are cordially invited to</p>
     <p class="t-ceremony r d2">Bhaat, Lagan<br/>&amp; Dinner</p>
     <div class="dbar r d3"><div class="dl"></div><span class="dt">7th February 2027 · Ardawata, Chirawa</span><div class="dl"></div></div>
-    <div class="arch-frame r d4"><div class="arch-wrap"><img id="img-bhaat-lagan" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Bhaat, Lagan &amp; Dinner"/></div><div class="arch-border"></div></div>
+    <div class="arch-frame r d4"><div class="arch-wrap"><img id="img-bhaat-lagan" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="A bride's henna-decorated hand holding a gold ring, offered on the groom's open palm"/></div><div class="arch-border"></div></div>
     <p class="verse r d5">Rooted in tradition, warmth, and family blessings—join us as we gather for Bhaat, Lagan, and a festive dinner filled with joy, music, and togetherness.</p>
     <div class="event-details r d5">
       <p class="event-details-title">✦ &nbsp; Bhaat, Lagan &amp; Dinner &nbsp; ✦</p>
@@ -443,7 +445,7 @@ img{display:block;max-width:100%}
     <p class="t-invites r d1">You are cordially invited to the</p>
     <p class="t-ceremony r d2">Sangeet<br/>Night</p>
     <div class="dbar r d3"><div class="dl"></div><span class="dt">8th February 2027 · 7:00 PM · Ardawata, Chirawa</span><div class="dl"></div></div>
-    <div class="arch-frame r d4"><div class="arch-wrap"><img id="img-sangeet" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Sangeet Night"/></div><div class="arch-border"></div></div>
+    <div class="arch-frame r d4"><div class="arch-wrap"><img id="img-sangeet" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Illustration of the couple dancing at the Sangeet under a floral arch"/></div><div class="arch-border"></div></div>
     <p class="verse r d5">A little dhol, a lot of dancing, and a whole lot of love! An evening filled with our favourite people, killer moves, happy faces, and memories in the making. Let the celebrations continue with music, magic, and a splash of emerald and gold everywhere!</p>
     <div class="event-details r d5">
       <p class="event-details-title">✦ &nbsp; Sangeet Night &nbsp; ✦</p>
@@ -837,17 +839,22 @@ fetch('wedding-song.b64').then(function(r){return r.text();}).then(function(b64)
   weddingAudio.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
   songReady=true;
 }).catch(function(){});
+/* Images are stored as base64 text files and decoded in the browser to a blob:
+   loadB64Image('file.b64','img-id','image/gif') sets that <img>'s src. */
+function loadB64Image(file,imgId,mime){
+  fetch(file).then(function(r){return r.text();}).then(function(b64){
+    var bin=atob(b64.replace(/\s+/g,''));
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var img=document.getElementById(imgId);
+    if(img) img.src=URL.createObjectURL(new Blob([bytes],{type:mime}));
+  }).catch(function(){});
+}
 /* Haldi GIF (17 Nov 2026): the animated Haldi illustration (bride in pink,
    girls in yellow, golden lotus from the first version), stored as base64
    text (haldi.gif.b64) because the push tool only handles text files; decoded
    in the browser to a blob as soon as the page loads. */
-fetch('haldi.gif.b64').then(function(r){return r.text();}).then(function(b64){
-  var bin=atob(b64.replace(/\s+/g,''));
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-  var img=document.getElementById('img-haldi');
-  if(img) img.src=URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
-}).catch(function(){});
+loadB64Image('haldi.gif.b64','img-haldi','image/gif');
 // /* Mehndi GIF (17 Nov 2026): the animated Mehndi illustration (bride in her
 //    red dress, gap between umbrellas and people closed), stored as base64
 //    text (mehndi.gif.b64) because the push tool only handles text files;
@@ -864,26 +871,18 @@ fetch('haldi.gif.b64').then(function(r){return r.text();}).then(function(b64){
    diyas), stored as base64 text (wedding.gif.b64) because the push tool
    only handles text files; decoded in the browser to a blob as soon as
    the page loads. */
-fetch('wedding.gif.b64').then(function(r){return r.text();}).then(function(b64){
-  var bin=atob(b64.replace(/\s+/g,''));
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-  var img=document.getElementById('img-wedding');
-  if(img) img.src=URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
-}).catch(function(){});
+loadB64Image('wedding.gif.b64','img-wedding','image/gif');
+/* Sangeet GIF: the animated dancing-couple illustration (sangeet.gif.b64). */
+loadB64Image('sangeet.gif.b64','img-sangeet','image/gif');
+/* Bhaat, Lagan & Dinner picture: henna hand with the ring (bhaat.jpeg.b64). */
+loadB64Image('bhaat.jpeg.b64','img-bhaat-lagan','image/jpeg');
 /* Logo (17 Nov 2026): the colourful Saloni & Vishal logo
    (#VishalKi_Ash_HoGayi) in the countdown section, stored as base64 text
    (logo.b64) because the push tool only handles text files; decoded in the
    browser to a blob as soon as the page loads. The ?v=2 forces browsers
    that cached the first (black-background) version to fetch the new
    transparent one. */
-fetch('logo.b64?v=2').then(function(r){return r.text();}).then(function(b64){
-  var bin=atob(b64.replace(/\s+/g,''));
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-  var img=document.getElementById('img-logo');
-  if(img) img.src=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
-}).catch(function(){});
+loadB64Image('logo.b64?v=2','img-logo','image/png');
 function showMusicBtn(){
   var b=document.getElementById('music-btn');
   if(b) b.classList.add('show');
